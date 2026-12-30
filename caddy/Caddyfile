@@ -1,0 +1,28 @@
+# Site statique, servi tel quel depuis le clone git monté en /srv.
+# Même configuration que le portail IVY, plus Chart.js et les polices de la page dans la CSP.
+{
+	admin off
+}
+
+:80 {
+	root * /srv
+	encode zstd gzip
+
+	# Le clone entier est monté : seul le site est servi.
+	@prive path /.* /caddy/* /compose.yml /Makefile /publish.conf /publish.conf.example /*.md
+	error @prive 404
+
+	header {
+		# no-cache : un déploiement par git pull se voit au rechargement suivant.
+		# private : aucun cache partagé n'en garde une copie.
+		Cache-Control "private, no-cache"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# 'unsafe-inline' : le JS et les styles vivent dans index.html.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		-Server
+	}
+
+	file_server
+}

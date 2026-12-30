@@ -1,0 +1,38 @@
+name: Publish
+
+# Déclenchement manuel uniquement : le bouton « Run workflow » de l'onglet
+# Actions. Déployer = un `git pull` dans le clone que sert le serveur.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simuler sans rien déployer (montre ce qui serait tiré)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+# Empêche deux publications simultanées.
+concurrency:
+  group: publish-dashboard-ergotheque
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Préparer la clé SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_publish)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Déployer via git pull
+        env:
+          DEST: ${{ secrets.REMOTE_USER }}@${{ secrets.REMOTE_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          ACTION: ${{ inputs.dry_run && 'dry-run' || 'deploy' }}
+        run: ssh -i ~/.ssh/id_publish -p "${SSH_PORT:-22}" "$DEST" "$ACTION dashboard-ergotheque"

@@ -1,0 +1,19 @@
+services:
+  caddy:
+    image: caddy:2.11.2-alpine
+    container_name: dashboard-ergotheque-caddy
+    restart: unless-stopped
+    volumes:
+      # Le dépôt entier est la racine du site : le Caddyfile refuse de servir
+      # les fichiers cachés (.git…) et l'outillage (Makefile, *.md…).
+      - .:/srv:ro
+      # Le dossier, pas le fichier : un `git pull` qui remplace le Caddyfile
+      # reste visible du conteneur.
+      - ./caddy:/etc/caddy:ro
+    networks:
+      - proxy-net
+
+# Le réseau du frontal de la machine, créé par lui.
+networks:
+  proxy-net:
+    external: true

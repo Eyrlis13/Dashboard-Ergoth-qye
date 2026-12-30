@@ -1,0 +1,5 @@
+# Copie ce fichier en « publish.conf » (ignoré par git) et remplis-le.
+REMOTE_USER = ton-user-ssh
+REMOTE_HOST = le-serveur
+REMOTE_PATH = /chemin/du/clone
+SSH_PORT    = 22
