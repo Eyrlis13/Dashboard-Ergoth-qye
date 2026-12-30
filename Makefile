@@ -14,7 +14,8 @@ SSH_PORT    ?= 22
 # -A : sur le serveur, le `git pull` se connecte à GitHub avec TA clé.
 SSH := ssh -A -p $(SSH_PORT) $(REMOTE_USER)@$(REMOTE_HOST)
 
-PREVIEW_PORT ?= 8391
+# Préfixe 91 du plan de ports commun, 80 = entrée HTTP.
+PREVIEW_PORT ?= 9180
 
 .DEFAULT_GOAL := help
 .PHONY: help up down publish publish-github dry-run _conf _check-pushed
